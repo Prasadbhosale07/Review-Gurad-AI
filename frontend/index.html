@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fake Review Detection System</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     TOAST CONTAINER
+══════════════════════════════════════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 1: AUTH
+══════════════════════════════════════════════ -->
+<div class="page active" id="authPage">
+  <div class="auth-wrapper">
+    <div class="auth-card">
+
+      <!-- Logo -->
+      <div class="auth-logo">
+        <div class="auth-logo-icon">🔍</div>
+        <div>
+          <h1>ReviewGuard AI</h1>
+          <span>Fake Review Detection System</span>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <div class="auth-tab active" data-target="loginForm">Login</div>
+        <div class="auth-tab" data-target="registerForm">Register</div>
+      </div>
+
+      <!-- Login Form -->
+      <form class="auth-form active" id="loginForm">
+        <div id="loginError" class="auth-error"></div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">Username</label>
+          <input class="form-input" type="text" id="loginUsername"
+                 placeholder="Enter your username" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <input class="form-input" type="password" id="loginPassword"
+                 placeholder="Enter your password" autocomplete="current-password" required />
+        </div>
+
+        <button class="btn btn-primary btn-full" type="submit" id="loginBtn">
+          <span class="btn-text">Sign In</span>
+          <div class="spinner"></div>
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form class="auth-form" id="registerForm">
+        <div id="regError"   class="auth-error"></div>
+        <div id="regSuccess" class="auth-success"></div>
+
+        <div class="form-group">
+          <label class="form-label" for="regUsername">Username</label>
+          <input class="form-input" type="text" id="regUsername"
+                 placeholder="Choose a username" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regPassword">Password</label>
+          <input class="form-input" type="password" id="regPassword"
+                 placeholder="Minimum 6 characters" autocomplete="new-password" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regConfirm">Confirm Password</label>
+          <input class="form-input" type="password" id="regConfirm"
+                 placeholder="Repeat your password" autocomplete="new-password" required />
+        </div>
+
+        <button class="btn btn-primary btn-full" type="submit" id="registerBtn">
+          <span class="btn-text">Create Account</span>
+          <div class="spinner"></div>
+        </button>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     PAGE 2: MAIN APP
+══════════════════════════════════════════════ -->
+<div class="page" id="appPage">
+  <div class="app-layout">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-icon">🔍</div>
+        ReviewGuard AI
+      </div>
+      <div class="topbar-user">
+        <span>Welcome, <span class="topbar-username" id="topbarUsername"></span></span>
+        <button class="btn btn-ghost" id="logoutBtn" style="padding:7px 14px;font-size:.8rem;">
+          Sign Out
+        </button>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <nav class="nav-section">
+        <div class="nav-label">Analysis</div>
+
+        <div class="nav-item active" id="nav-analyzer" data-section="analyzer">
+          <span class="nav-icon">🧪</span>
+          Analyzer
+        </div>
+
+        <div class="nav-label">Insights</div>
+
+        <div class="nav-item" id="nav-dashboard" data-section="dashboard">
+          <span class="nav-icon">📊</span>
+          Dashboard
+        </div>
+
+        <div class="nav-item" id="nav-history" data-section="history">
+          <span class="nav-icon">📜</span>
+          History
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ── Main Content ── -->
+    <main class="main-content">
+
+      <!-- ════════════════════
+           ANALYZER SECTION
+      ════════════════════ -->
+      <div class="app-section" id="section-analyzer">
+
+        <div class="section-header">
+          <h2 class="section-title">Review Analyzer</h2>
+          <p class="section-sub">Paste any product or service review below to detect authenticity.</p>
+        </div>
+
+        <div class="analyzer-grid">
+
+          <!-- Input Card -->
+          <div class="card">
+            <div class="card-title">
+              📝 Paste Review
+            </div>
+
+            <textarea
+              class="review-textarea"
+              id="reviewTextarea"
+              placeholder="Paste a product review here…&#10;&#10;Example: &quot;This product is absolutely amazing! Best purchase ever!!!&quot;"
+            ></textarea>
+
+            <div class="char-count" id="charCount">0 characters</div>
+            <div class="input-validation-msg" id="validationMsg"></div>
+
+            <div class="flex gap-8 mt-16">
+              <button class="btn btn-primary" id="analyzeBtn" style="flex:1;">
+                <span class="btn-text">🔍 Analyze Review</span>
+                <div class="spinner"></div>
+              </button>
+              <button class="btn btn-ghost" id="clearBtn">Clear</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <p style="font-size:.78rem;color:var(--text-dim);line-height:1.6;">
+              The AI model uses TF-IDF features and Logistic Regression to identify
+              linguistic patterns associated with inauthentic reviews.
+            </p>
+          </div>
+
+          <!-- Result Card -->
+          <div class="card" style="position:relative;">
+            <div class="card-title">🎯 Analysis Result</div>
+
+            <!-- Empty state -->
+            <div class="result-empty" id="resultEmpty">
+              <div class="result-empty-icon">🔎</div>
+              <div style="color:var(--text-muted);font-size:.88rem;">
+                Results will appear here after analysis.
+              </div>
+            </div>
+
+            <!-- Result display -->
+            <div class="result-display" id="resultDisplay">
+
+              <!-- Verdict banner -->
+              <div class="verdict-banner" id="verdictBanner">
+                <div class="verdict-icon" id="verdictIcon"></div>
+                <div>
+                  <div class="verdict-label" id="verdictLabel"></div>
+                  <div class="verdict-sub"   id="verdictSub"></div>
+                </div>
+              </div>
+
+              <!-- Confidence -->
+              <div class="confidence-section">
+                <div class="confidence-label">
+                  <span>Model Confidence</span>
+                  <span class="confidence-val" id="confValue">—</span>
+                </div>
+                <div class="confidence-bar-track">
+                  <div class="confidence-bar-fill" id="confBarFill" style="width:0%"></div>
+                </div>
+              </div>
+
+              <!-- Signals -->
+              <div class="signals-section" id="signalsWrap" style="display:none;">
+                <div class="signals-title">⚠ Detected Signals</div>
+                <div id="signalsContainer"></div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- ════════════════════
+           DASHBOARD SECTION
+      ════════════════════ -->
+      <div class="app-section" id="section-dashboard" style="display:none;">
+
+        <div class="section-header">
+          <h2 class="section-title">Dashboard</h2>
+          <p class="section-sub">Overview of your review analysis activity.</p>
+        </div>
+
+        <!-- Loading overlay -->
+        <div class="loading-overlay" id="dashLoading">
+          <div class="page-spinner"></div>
+          Loading dashboard…
+        </div>
+
+        <!-- Dashboard content -->
+        <div id="dashContent" style="display:none;">
+
+          <!-- Stats row -->
+          <div class="stats-grid">
+            <div class="stat-card total">
+              <div class="stat-icon">📋</div>
+              <div class="stat-value" id="statTotal">—</div>
+              <div class="stat-label">Total Analyzed</div>
+            </div>
+            <div class="stat-card fake">
+              <div class="stat-icon">🚨</div>
+              <div class="stat-value" id="statFake">—</div>
+              <div class="stat-label">Fake Reviews</div>
+            </div>
+            <div class="stat-card genuine">
+              <div class="stat-icon">✅</div>
+              <div class="stat-value" id="statGenuine">—</div>
+              <div class="stat-label">Genuine Reviews</div>
+            </div>
+            <div class="stat-card avg">
+              <div class="stat-icon">🎯</div>
+              <div class="stat-value" id="statAvg">—</div>
+              <div class="stat-label">Avg Confidence</div>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-title">📊 Fake vs Genuine Breakdown</div>
+              <div class="chart-wrap">
+                <canvas id="donutChart"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">📈 7-Day Activity Trend</div>
+              <div class="chart-wrap" style="height:220px;">
+                <canvas id="trendChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent reviews -->
+          <div class="card">
+            <div class="card-title">🕐 Recent Reviews</div>
+            <table class="reviews-table">
+              <thead>
+                <tr>
+                  <th>Review Snippet</th>
+                  <th>Verdict</th>
+                  <th>Confidence</th>
+                  <th>Analyzed At</th>
+                </tr>
+              </thead>
+              <tbody id="recentTableBody">
+                <tr>
+                  <td colspan="4">
+                    <div class="empty-state">
+                      <div class="empty-state-icon">📭</div>
+                      <div class="empty-state-text">No reviews yet.</div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- ════════════════════
+           HISTORY SECTION
+      ════════════════════ -->
+      <div class="app-section" id="section-history" style="display:none;">
+
+        <div class="section-header">
+          <h2 class="section-title">Analysis History</h2>
+          <p class="section-sub">All reviews you have analyzed, newest first.</p>
+        </div>
+
+        <div class="history-list" id="historyList">
+          <div class="loading-overlay show">
+            <div class="page-spinner"></div> Loading…
+          </div>
+        </div>
+
+        <div class="pagination" id="paginationWrap"></div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- App JS -->
+<script src="js/app.js"></script>
+</body>
+</html>
